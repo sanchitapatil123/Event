@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redbot Events Management</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Notification Toast -->
+    <div id="toast-container"
+        style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px;">
+    </div>
+
+    <!-- Login View -->
+    <div id="login-view">
+        <div class="login-card animate-fade-up">
+            <img src="Redbot_logo.jpg" class="login-logo" style="object-fit: contain; background: white; padding: 5px;"
+                alt="Redbot Logo">
+            <h2 style="margin-bottom: 2rem; font-weight: 800;">REDBOT EVENTS</h2>
+
+            <form id="login-form">
+                <div class="form-group" style="text-align: left;">
+                    <label>Username</label>
+                    <input type="text" id="login-username" class="input-glass" placeholder="Enter username" required>
+                </div>
+                <div class="form-group" style="text-align: left;">
+                    <label>Password</label>
+                    <input type="password" id="login-password" class="input-glass" placeholder="Enter password"
+                        required>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">
+                    <i class="fas fa-sign-in-alt" style="margin-right: 8px;"></i> Login
+                </button>
+            </form>
+
+            <!-- Demo helpers -->
+            <div
+                style="margin-top: 20px; font-size: 0.8rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px;">
+                <p>Admin Login: admin / admin123</p>
+                <p>Employee Login: user1 / user123 (Or user2, user3 etc. with common password user123)</p>
+                <div style="display: flex; justify-content: space-around; margin-top: 5px;">
+                    <span
+                        onclick="document.getElementById('login-username').value='admin';document.getElementById('login-password').value='admin123'"
+                        style="cursor: pointer; text-decoration: underline; color: var(--primary-red);">Fill
+                        Admin</span>
+                    <span
+                        onclick="document.getElementById('login-username').value='user1';document.getElementById('login-password').value='user123'"
+                        style="cursor: pointer; text-decoration: underline; color: var(--text-main);">Fill
+                        Employee</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboard-view" class="hidden">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="Redbot_logo.jpg" class="logo-icon"
+                    style="object-fit: contain; background: white; padding: 2px;" alt="Redbot Logo">
+                <h3 style="font-weight: 800; letter-spacing: 1px;">REDBOT</h3>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="nav-item active" data-target="home-section">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a class="nav-item" data-target="ongoing-section">
+                    <i class="fas fa-fire"></i> Ongoing Events
+                </a>
+                <a class="nav-item" data-target="upcoming-section">
+                    <i class="fas fa-calendar-alt"></i> Upcoming Events
+                </a>
+                <a class="nav-item admin-only hidden" data-target="leaderboard-section">
+                    <i class="fas fa-trophy"></i> Leaderboard
+                </a>
+                <a class="nav-item" data-target="history-section">
+                    <i class="fas fa-history"></i> History
+                </a>
+                <a class="nav-item" data-target="notifications-section" style="position: relative;">
+                    <i class="fas fa-bell"></i> Notifications
+                    <span id="notification-badge" class="hidden"
+                        style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: var(--primary-red); color: white; padding: 2px 6px; border-radius: 12px; font-size: 0.75rem; font-weight: bold;">0</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-profile" id="profile-trigger">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <img src="Redbot_logo.jpg" id="user-avatar"
+                        style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;" alt="Redbot Logo">
+                    <div style="flex: 1; overflow: hidden;">
+                        <div id="current-user-name"
+                            style="font-weight: 600; font-size: 0.95rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
+                            User Name</div>
+                        <div id="current-user-role"
+                            style="font-size: 0.75rem; color: var(--text-muted); text-transform: capitalize;">Role</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="header-title" id="page-title">Home</div>
+
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <!-- Notifications moved to sidebar -->
+                    <div class="admin-actions admin-only hidden" style="display: flex; gap: 15px;">
+                        <button class="icon-btn" id="btn-add-poll" title="Create Poll">
+                            <i class="fas fa-poll"></i>
+                        </button>
+                        <button class="icon-btn" id="btn-add-event" title="Add Event">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="view-container">
+                <!-- HOME SECTION -->
+                <section id="home-section" class="content-section animate-fade-up">
+                    <div class="glass-card">
+                        <h2 style="margin-bottom: 20px;">Welcome to Redbot Events</h2>
+                        <p style="color: var(--text-muted); line-height: 1.6;">
+                            Manage and participate in company co-curricular activities, celebrations, and meetings.
+                            Use the sidebar to navigate through ongoing and upcoming events.
+                        </p>
+                    </div>
+
+                    <!-- Active Polls Banner -->
+                    <div id="active-polls-container" style="margin-top: 30px;">
+                        <!-- Polls injected here -->
+                    </div>
+                </section>
+
+                <!-- ONGOING EVENTS SECTION -->
+                <section id="ongoing-section" class="content-section hidden animate-fade-up">
+                    <div id="ongoing-events-list">
+                        <!-- Injected via JS -->
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h3 style="margin-bottom: 10px;">No events are ongoing</h3>
+                            <p>Check the upcoming events tab or history for past events.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- UPCOMING EVENTS SECTION -->
+                <section id="upcoming-section" class="content-section hidden animate-fade-up">
+                    <div id="upcoming-events-list">
+                        <!-- Injected via JS -->
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-times"></i>
+                            <h3 style="margin-bottom: 10px;">No upcoming events</h3>
+                            <p>Admin has not scheduled any upcoming events yet.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- LEADERBOARD SECTION (Admin Only) -->
+                <section id="leaderboard-section" class="content-section hidden animate-fade-up">
+                    <div class="glass-card mb-4">
+                        <div class="form-group" style="max-width: 400px;">
+                            <label>Select Event</label>
+                            <select id="leaderboard-event-select" class="input-glass">
+                                <option value="">Select an event...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="leaderboard-data-container" class="hidden">
+                        <!-- Auto injected stats -->
+                    </div>
+                </section>
+
+                <!-- NOTIFICATIONS SECTION -->
+                <section id="notifications-section" class="content-section hidden animate-fade-up">
+                    <div class="glass-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 15px;">
+                            <h2 style="margin: 0;">Your Notifications</h2>
+                            <button class="btn-primary" onclick="markNotificationsRead()" style="padding: 6px 16px; font-size: 0.85rem; background: transparent; color: var(--primary-red); border: 1px solid var(--primary-red);">
+                                <i class="fas fa-check-double"></i> Mark all as read
+                            </button>
+                        </div>
+                        <div id="notification-list" style="display: flex; flex-direction: column; gap: 10px;">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HISTORY SECTION -->
+                <section id="history-section" class="content-section hidden animate-fade-up">
+                    <div id="history-header" class="admin-only hidden" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="margin: 0; font-size: 1.1rem;">Manage History</h3>
+                        <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--text-muted);">
+                            <input type="checkbox" id="history-select-all" onchange="toggleHistorySelectionMode(this)" style="transform: scale(1.2);"> Select All
+                        </label>
+                    </div>
+                    <div id="history-events-list">
+                        <!-- Injected via JS -->
+                    </div>
+                    <div id="history-footer-actions" class="hidden" style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                        <button class="btn-primary" style="background: transparent; color: var(--primary-red); border: 1px solid var(--primary-red); padding: 8px 16px; font-size: 0.85rem;" onclick="bulkDeleteHistoryEvents()">
+                            <i class="fas fa-trash-alt"></i> Delete Selected
+                        </button>
+                    </div>
+                </section>
+
+                <!-- PROFILE SECTION -->
+                <section id="profile-section" class="content-section hidden animate-fade-up">
+                    <div class="glass-card" style="max-width: 500px; margin: 0 auto; text-align: center;">
+                        <img src="Redbot_logo.jpg" id="profile-large-avatar"
+                            style="width: 128px; height: 128px; object-fit: cover; border-radius: 50%; border: 4px solid var(--border-color); margin-bottom: 20px; box-shadow: var(--shadow-red);"
+                            alt="Redbot Logo">
+                        <h2 id="profile-name" style="margin-bottom: 5px;">User Name</h2>
+                        <p id="profile-role"
+                            style="color: var(--text-muted); margin-bottom: 30px; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px;">
+                            Role</p>
+
+                        <button id="btn-logout" class="btn-primary"
+                            style="width: 100%; background: #6c757d; box-shadow: none;">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </section>
+
+                <!-- PAYMENT GATEWAY SECTION -->
+                <section id="payment-gateway-section" class="content-section hidden animate-fade-up">
+                    <div class="glass-card" style="max-width: 500px; margin: 0 auto;">
+                        <div
+                            style="text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; margin-bottom: 25px;">
+                            <i class="fas fa-university"
+                                style="font-size: 3rem; color: var(--primary-red); margin-bottom: 15px;"></i>
+                            <h2>Secure Payment Gateway</h2>
+                            <p style="color: var(--text-muted); margin-top: 5px;">Amount Due: Rs. <span
+                                    id="gateway-amount-display"
+                                    style="color: #2ecc71; font-weight: bold; font-size: 1.2rem;">0</span></p>
+                        </div>
+
+                        <form id="gateway-payment-form">
+                            <input type="hidden" id="gateway-event-id">
+                            <input type="hidden" id="gateway-amount-due">
+
+                            <div style="margin: 20px 0; display: flex; flex-direction: column; align-items: center;">
+                                <!-- Dummy Admin QR Code (Replace later with Admin's personal QR) -->
+                                <div
+                                    style="background: white; padding: 10px; border-radius: 10px; border: 4px solid var(--border-color); display: inline-block;">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=admin@redbot&pn=Admin%20Bank"
+                                        alt="Admin UPI QR Code">
+                                    <p
+                                        style="text-align: center; color: #333; margin-top: 5px; font-weight: bold; font-size: 0.8rem; margin-bottom: 0;">
+                                        Admin Bank</p>
+                                </div>
+                                <p style="margin-top: 15px; font-weight: bold; color: var(--text-main);">Scan to Pay
+                                    Admin directly</p>
+                                <p
+                                    style="font-size: 0.8rem; color: var(--text-muted); font-style: italic; margin-top: 5px;">
+                                    </p>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 20px;">
+                                <label style="text-align: left;"><i class="fas fa-file-upload"></i> Upload Payment
+                                    Verification Screenshot <span style="color: var(--primary-red);">*</span></label>
+                                <input type="file" id="gateway-screenshot" accept="image/*" class="input-glass" required
+                                    style="background: rgba(255,255,255,0.05); padding: 10px;">
+                                <p
+                                    style="font-size: 0.75rem; color: var(--text-muted); text-align: left; margin-top: 5px;">
+                                    Please upload proof of payment before confirming.</p>
+                            </div>
+
+                            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                                <button type="button" class="btn-primary" style="flex: 1; background: #6c757d;"
+                                    onclick="cancelGatewayPayment()">Cancel</button>
+                                <button type="submit" class="btn-primary"
+                                    style="flex: 2; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                    <i class="fas fa-check-circle"></i> Confirm Payment Made
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Add Event Modal (Admin) -->
+    <div class="modal-overlay" id="add-event-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Event</h3>
+                <button class="close-btn" data-close="add-event-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="add-event-form">
+                <div class="form-group">
+                    <label>Event Title</label>
+                    <input type="text" id="event-title" class="input-glass" required>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Type</label>
+                        <select id="event-type" class="input-glass" required>
+                            <option value="bday">Birthday</option>
+                            <option value="fest">Fest</option>
+                            <option value="farewell">Farewell</option>
+                            <option value="party">Party</option>
+                            <option value="meeting">Meeting</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Date</label>
+                        <input type="date" id="event-date" class="input-glass" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Total Budget Amount (Auto Contribution Splitting)</label>
+                    <input type="number" id="event-budget" class="input-glass" min="0" step="0.01" required>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Payment Deadline</label>
+                    <input type="datetime-local" id="event-payment-deadline" class="input-glass" required>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">Users will receive a
+                        reminder exactly 1 hour before this deadline.</p>
+                </div>
+                <div class="form-group">
+                    <label>Add Participants (Ctrl+Click for multiple)</label>
+                    <select id="event-participants" class="input-glass" multiple style="height: 120px;" required>
+                        <!-- Injected via JS -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label style="margin-bottom: 0;">Description</label>
+                        <button type="button" id="btn-generate-ai"
+                            style="background: var(--primary-red); color: white; border: none; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 10px rgba(229, 9, 20, 0.3); transition: all 0.2s;">
+                            <i class="fas fa-magic"></i> Auto-Generate with AI
+                        </button>
+                    </div>
+                    <textarea id="event-desc" class="input-glass" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Submit Event</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Poll Modal (Admin) -->
+    <div class="modal-overlay" id="add-poll-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Poll</h3>
+                <button class="close-btn" data-close="add-poll-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="add-poll-form">
+                <div class="form-group">
+                    <label>Ask Question</label>
+                    <input type="text" id="poll-question" class="input-glass"
+                        placeholder="e.g., Where should we go for the party?" required>
+                </div>
+                <div class="form-group">
+                    <label>Meeting Link (Optional)</label>
+                    <input type="url" id="poll-meeting-link" class="input-glass"
+                        placeholder="e.g., https://zoom.us/j/123456789">
+                </div>
+                <div class="form-group">
+                    <label>Options</label>
+                    <input type="text" id="poll-opt-1" class="input-glass" placeholder="Option 1"
+                        style="margin-bottom: 10px;" required>
+                    <input type="text" id="poll-opt-2" class="input-glass" placeholder="Option 2"
+                        style="margin-bottom: 10px;" required>
+                    <input type="text" id="poll-opt-3" class="input-glass" placeholder="Option 3 (Optional)">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Create Poll</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Upload Modal (User) -->
+    <div class="modal-overlay" id="payment-upload-modal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div class="modal-header">
+                <h3>Make Payment Online</h3>
+                <button class="close-btn" data-close="payment-upload-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="payment-upload-form">
+                <input type="hidden" id="upload-event-id">
+                <input type="hidden" id="upload-amount-due">
+                <div class="form-group">
+                    <i class="fas fa-university"
+                        style="font-size: 3rem; color: var(--text-muted); margin-bottom: 20px;"></i>
+                    <p style="margin-bottom: 5px; color: var(--text-main); font-weight: bold;">Pay to Admin Bank</p>
+                    <p style="margin-bottom: 25px; color: var(--text-muted);" id="payment-amount-info"></p>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;"><i class="fas fa-credit-card"
+                        style="margin-right: 8px;"></i> Pay Now</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Photo Modal (Admin) -->
+    <div class="modal-overlay" id="add-photo-modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>Upload Event Photo</h3>
+                <button class="close-btn" data-close="add-photo-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="add-photo-form">
+                <input type="hidden" id="photo-event-id">
+                <div class="form-group">
+                    <label>Select Photo</label>
+                    <input type="file" id="event-photo-file" class="input-glass" accept="image/*" required>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Upload Photo</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+
+</html>
